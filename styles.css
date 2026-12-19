@@ -60,6 +60,12 @@ h1, h2, h3, h4, p { margin: 0; }
 ol, ul { margin: 0; padding: 0; list-style: none; }
 .hidden { display: none !important; }
 
+/* App footer and validation states (used by Thymeleaf pages) */
+.app-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: auto; padding: 16px clamp(20px, 3vw, 34px); border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.modal-sm { max-width: 460px; }
+.field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--rose); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rose) 14%, transparent); }
+.field-error { display: block; min-height: 14px; margin-top: 4px; color: var(--rose); font-size: 10.5px; }
+
 /* Pre-paint boot state: the inline script in each page adds .orbit-authed
    before the first paint, so a signed-in reload never flashes the login screen. */
 html { background: var(--bg); }

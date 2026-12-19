@@ -17,7 +17,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css?v=7">
-  <link rel="stylesheet" href="login.css?v=7">
+  <link rel="stylesheet" href="login.css?v=8">
 </head>
 <body>
 <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -97,7 +97,7 @@
           <span class="login-pill"><i></i><span id="loginKicker">Administrator access</span></span>
           <h1 id="loginHeadline">Run the whole campus from one orbit.</h1>
           <p id="loginSubline">Every attendance mark, timetable change and approval request — connected in a single calm workspace.</p>
-          <ul class="login-role-points" id="loginRolePoints"><li><span class="point-icon"><svg class="icon " aria-hidden="true"><use href="#i-users"></use></svg></span><div><b>People &amp; classes</b><small>Teachers, students and FE/IP classes in one directory.</small></div></li><li><span class="point-icon"><svg class="icon " aria-hidden="true"><use href="#i-calendar"></use></svg></span><div><b>Live operations</b><small>Timetables, attendance and leave approvals stay in sync.</small></div></li><li><span class="point-icon"><svg class="icon " aria-hidden="true"><use href="#i-bar-chart"></use></svg></span><div><b>Clear reporting</b><small>Export-ready insight without the spreadsheet scramble.</small></div></li></ul>
+          <ul class="login-role-points" id="loginRolePoints"><li><span class="point-icon"><svg class="icon " aria-hidden="true"><use href="#i-users"></use></svg></span><div><b>People &amp; courses</b><small>Teachers, students and FE/IP courses in one directory.</small></div></li><li><span class="point-icon"><svg class="icon " aria-hidden="true"><use href="#i-calendar"></use></svg></span><div><b>Live operations</b><small>Timetables, attendance and leave approvals stay in sync.</small></div></li><li><span class="point-icon"><svg class="icon " aria-hidden="true"><use href="#i-bar-chart"></use></svg></span><div><b>Clear reporting</b><small>Export-ready insight without the spreadsheet scramble.</small></div></li></ul>
         </div>
 
         <div class="orbit-system" aria-hidden="true">
@@ -133,31 +133,48 @@
           <span class="login-access-ready"><i></i>Ready</span>
         </div>
 
-        <span class="eyebrow">Welcome back</span>
-        <h2>Sign in to your workspace</h2>
-        <p class="login-sub">Choose your account type and enter your Orbit credentials.</p>
+        <span class="eyebrow signin-only">Welcome back</span>
+        <h2 class="signin-only">Sign in to your workspace</h2>
+        <p class="login-sub signin-only">Choose your account type and enter your Orbit credentials.</p>
 
-        <div class="role-picker" id="rolePicker" role="tablist" aria-label="Select account role">
+        <span class="eyebrow signup-only hidden">Create account</span>
+        <h2 class="signup-only hidden">Create your Orbit account</h2>
+        <p class="login-sub signup-only hidden">Choose your account type and set up your sign-in details.</p>
+
+        <div class="role-picker signin-only" id="rolePicker" role="tablist" aria-label="Select account role">
           <button class="role-choice active" data-role="ADMIN" role="tab" aria-selected="true"><span class="role-icon"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="role-copy"><b>Admin</b><small>Administration</small></span></button>
           <button class="role-choice" data-role="TEACHER" role="tab" aria-selected="false"><span class="role-icon"><svg class="icon"><use href="#i-briefcase"></use></svg></span><span class="role-copy"><b>Teacher</b><small>Teaching staff</small></span></button>
           <button class="role-choice" data-role="STUDENT" role="tab" aria-selected="false"><span class="role-icon"><svg class="icon"><use href="#i-graduation-cap"></use></svg></span><span class="role-copy"><b>Student</b><small>Learner</small></span></button>
         </div>
 
-        <form id="loginForm" class="login-form" novalidate="">
+        <form id="loginForm" class="login-form signin-only" novalidate="">
           <label class="login-field"><span>Username</span><div class="login-input"><svg class="icon"><use href="#i-user"></use></svg><input id="loginUsername" autocomplete="username" placeholder="Enter your username" required=""></div></label>
           <label class="login-field"><span>Password <em class="login-caps" id="loginCaps">Caps Lock is on</em></span><div class="login-input"><svg class="icon"><use href="#i-key"></use></svg><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required=""><button class="login-reveal" id="loginPasswordToggle" type="button" aria-label="Show password"><svg class="icon"><use href="#i-eye"></use></svg></button></div></label>
           <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
           <button class="btn btn-primary login-submit" type="submit"><span>Enter workspace</span><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
         </form>
 
-        <div class="login-divider"><span>or jump into a demo</span></div>
-        <div class="demo-quick">
+        <form id="signupForm" class="login-form signup-only hidden" novalidate="">
+          <label class="login-field"><span>Full name</span><div class="login-input"><svg class="icon"><use href="#i-user"></use></svg><input id="signupName" name="name" autocomplete="name" placeholder="Enter your full name" required=""></div></label>
+          <label class="login-field"><span>Email address</span><div class="login-input"><svg class="icon"><use href="#i-mail"></use></svg><input id="signupEmail" name="email" type="email" autocomplete="email" placeholder="name@orbit.edu" required=""></div></label>
+          <label class="login-field"><span>Username</span><div class="login-input"><svg class="icon"><use href="#i-user"></use></svg><input id="signupUsername" name="username" autocomplete="username" placeholder="Choose a username" required=""></div></label>
+          <label class="login-field"><span>Password</span><div class="login-input"><svg class="icon"><use href="#i-key"></use></svg><input id="signupPassword" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" required=""><button class="login-reveal" id="signupPasswordToggle" type="button" aria-label="Show password"><svg class="icon"><use href="#i-eye"></use></svg></button></div></label>
+          <label class="login-field"><span>Account type</span><div class="login-input login-select"><svg class="icon"><use href="#i-users"></use></svg><select id="signupRole" name="role" required=""><option value="STUDENT">Student</option><option value="TEACHER">Teacher</option><option value="ADMIN">Administrator</option></select></div></label>
+          <p class="login-error" id="signupError" role="alert" aria-live="polite"></p>
+          <button class="btn btn-primary login-submit" type="submit"><span>Create account</span><svg class="icon"><use href="#i-user-plus"></use></svg></button>
+        </form>
+
+        <p class="login-switch signin-only"><span>New to Orbit?</span><button type="button" class="login-switch-btn" id="openSignup">Create account</button></p>
+        <p class="login-switch signup-only hidden"><span>Already have an account?</span><button type="button" class="login-switch-btn" id="openSignin">Sign in</button></p>
+
+        <div class="login-divider signin-only"><span>or jump into a demo</span></div>
+        <div class="demo-quick signin-only">
           <button class="demo-chip" type="button" data-demo-role="ADMIN" data-demo-user="admin" data-demo-pass="admin123"><span class="demo-dot"></span><span class="demo-copy"><b>Admin</b><small>admin123</small></span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></button>
           <button class="demo-chip" type="button" data-demo-role="TEACHER" data-demo-user="teacher" data-demo-pass="teacher123"><span class="demo-dot"></span><span class="demo-copy"><b>Teacher</b><small>teacher123</small></span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></button>
           <button class="demo-chip" type="button" data-demo-role="STUDENT" data-demo-user="student" data-demo-pass="student123"><span class="demo-dot"></span><span class="demo-copy"><b>Student</b><small>student123</small></span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></button>
         </div>
 
-        <p class="login-note"><svg class="icon"><use href="#i-shield"></use></svg> Role-based access is enforced. Demo data stays in this browser.</p>
+        <p class="login-note"><svg class="icon"><use href="#i-shield"></use></svg> Role-based access is enforced. New users can create an account; demo data stays in this browser.</p>
       </div>
     </main>
   </div>
@@ -180,7 +197,7 @@
         <div class="topbar-heading"><div class="breadcrumbs" id="breadcrumbs"></div><h1 class="page-title" id="pageTitle">Dashboard</h1></div>
         <div class="topbar-search" id="searchWrap">
           <svg class="icon search-leading"><use href="#i-search"></use></svg>
-          <input id="globalSearch" type="search" placeholder="Search people, classes, pages…" autocomplete="off" aria-label="Search Orbit">
+          <input id="globalSearch" type="search" placeholder="Search people, courses, pages…" autocomplete="off" aria-label="Search Orbit">
           <kbd>⌘K</kbd>
           <div class="search-results hidden" id="searchResults"></div>
         </div>
@@ -203,19 +220,19 @@
 
 <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script src="js/nav-admin.js?v=7"></script>
-  <script src="js/nav-teacher.js?v=7"></script>
-  <script src="js/nav-student.js?v=7"></script>
-  <script src="js/data.js?v=7"></script>
-  <script src="js/components.js?v=7"></script>
-  <script src="js/views-shared.js?v=7"></script>
-  <script src="js/views-student.js?v=7"></script>
-  <script src="js/views-teacher.js?v=7"></script>
-  <script src="js/views-admin.js?v=7"></script>
-  <script src="js/views-admin-ops.js?v=7"></script>
-  <script src="js/forms.js?v=7"></script>
-  <script src="js/actions.js?v=7"></script>
-  <script src="js/login.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="legacy/nav-admin.js?v=13"></script>
+  <script src="legacy/nav-teacher.js?v=13"></script>
+  <script src="legacy/nav-student.js?v=13"></script>
+  <script src="legacy/data.js?v=13"></script>
+  <script src="legacy/components.js?v=13"></script>
+  <script src="legacy/views-shared.js?v=13"></script>
+  <script src="legacy/views-student.js?v=13"></script>
+  <script src="legacy/views-teacher.js?v=13"></script>
+  <script src="legacy/views-admin.js?v=13"></script>
+  <script src="legacy/views-admin-ops.js?v=13"></script>
+  <script src="legacy/forms.js?v=13"></script>
+  <script src="legacy/actions.js?v=13"></script>
+  <script src="legacy/login.js?v=13"></script>
+  <script src="legacy/app.js?v=13"></script>
 </body>
 </html>

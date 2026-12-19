@@ -102,6 +102,8 @@ html.dark .login-card { background: color-mix(in srgb, var(--surface) 94%, trans
 .login-input:focus-within { border-color: var(--role-accent); box-shadow: 0 0 0 4px var(--role-accent-soft); }
 .login-input .icon { width: 15px; height: 15px; }
 .login-input input { font-size: 12px; }
+.login-select select { flex: 1; width: 100%; height: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.login-select select option { color: var(--ink); background: var(--surface); }
 .login-reveal { display: grid; place-items: center; width: 30px; height: 30px; margin-right: -5px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-2); flex: 0 0 auto; transition: background .15s, color .15s; }
 .login-reveal:hover, .login-reveal.active { background: var(--surface-2); color: var(--ink-2); }
 .login-reveal .icon { width: 15px; height: 15px; }
@@ -113,6 +115,9 @@ html.dark .login-card { background: color-mix(in srgb, var(--surface) 94%, trans
 .login-submit .icon { position: relative; transition: transform .16s; }
 .login-submit:hover .icon { transform: translateX(3px); }
 .login-submit span { position: relative; }
+.login-switch { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 11px 0 0; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+.login-switch-btn { border: 0; padding: 0; background: transparent; color: var(--role-accent); font: inherit; font-weight: 750; cursor: pointer; }
+.login-switch-btn:hover { text-decoration: underline; }
 
 .login-divider { display: flex; align-items: center; gap: 9px; margin: 14px 0 10px; color: var(--muted-2); font-size: 8.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .login-divider::before, .login-divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
