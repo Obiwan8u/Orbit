@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Teachers')}"></head>
+<body>
+<div th:replace="~{fragments/icons :: sprite}"></div>
+
+<div class="app-shell" id="appShell">
+  <aside th:replace="~{fragments/sidebar :: admin(active='teachers')}"></aside>
+  <div class="app-main">
+    <header th:replace="~{fragments/topbar :: topbar(title='Teachers', group='People', role='ADMIN')}"></header>
+
+    <main class="content" id="content" tabindex="-1">
+      <div class="page-header">
+        <div class="page-header-copy">
+          <h1>Manage teachers</h1>
+          <p>Add, review and maintain teaching profiles and employment status.</p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-secondary" th:href="${exportUrl}"><svg class="icon"><use href="#i-download"></use></svg>Export</a>
+          <button class="btn btn-primary" type="button" data-modal-open="teacherModal"><svg class="icon"><use href="#i-plus"></use></svg>Add teacher</button>
+        </div>
+      </div>
+
+      <section class="stat-grid">
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-icon indigo"><svg class="icon"><use href="#i-users"></use></svg></span></div>
+          <p class="stat-label">Total teachers</p>
+          <div class="stat-value" th:text="${totalTeachers ?: 0}">0</div>
+          <p class="stat-foot">All teaching records</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-icon teal"><svg class="icon"><use href="#i-user-check"></use></svg></span></div>
+          <p class="stat-label">Active</p>
+          <div class="stat-value" th:text="${activeTeachers ?: 0}">0</div>
+          <p class="stat-foot">Currently available</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-icon amber"><svg class="icon"><use href="#i-clock"></use></svg></span></div>
+          <p class="stat-label">Part time</p>
+          <div class="stat-value" th:text="${partTimeTeachers ?: 0}">0</div>
+          <p class="stat-foot">Part-time teaching staff</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-icon rose"><svg class="icon"><use href="#i-calendar"></use></svg></span></div>
+          <p class="stat-label">On leave</p>
+          <div class="stat-value" th:text="${onLeaveTeachers ?: 0}">0</div>
+          <p class="stat-foot">Temporarily unavailable</p>
+        </article>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="table-head">
+          <div class="table-title"><h2>Teacher directory</h2><p>Every teacher record in Orbit — teacher filters are independent of courses and batches</p></div>
+        </div>
+        <form class="table-controls" method="get" th:action="@{/admin/teachers}">
+          <label class="search-control"><svg class="icon"><use href="#i-search"></use></svg>
+            <input type="search" name="q" th:value="${teacherFilter.q}" placeholder="Search by name, code, email, department, position or specialisation…" autocomplete="off">
+          </label>
+          <details class="multi-filter">
+            <summary>Status<span class="multi-count" th:if="${teacherFilter.status != null and !teacherFilter.status.isEmpty()}" th:text="${teacherFilter.status.size()}">1</span></summary>
+            <div class="multi-menu">
+              <label><input type="checkbox" name="status" value="ACTIVE" th:checked="${#lists.contains(teacherFilter.status, 'ACTIVE')}"> Active</label>
+              <label><input type="checkbox" name="status" value="ON_LEAVE" th:checked="${#lists.contains(teacherFilter.status, 'ON_LEAVE')}"> On leave</label>
+              <label><input type="checkbox" name="status" value="INACTIVE" th:checked="${#lists.contains(teacherFilter.status, 'INACTIVE')}"> Inactive</label>
+            </div>
+          </details>
+          <details class="multi-filter">
+            <summary>Employment<span class="multi-count" th:if="${teacherFilter.employmentType != null and !teacherFilter.employmentType.isEmpty()}" th:text="${teacherFilter.employmentType.size()}">1</span></summary>
+            <div class="multi-menu">
+              <label><input type="checkbox" name="employmentType" value="PERMANENT" th:checked="${#lists.contains(teacherFilter.employmentType, 'PERMANENT')}"> Permanent</label>
+              <label><input type="checkbox" name="employmentType" value="PART_TIME" th:checked="${#lists.contains(teacherFilter.employmentType, 'PART_TIME')}"> Part time</label>
+            </div>
+          </details>
+          <details class="multi-filter">
+            <summary>Department<span class="multi-count" th:if="${teacherFilter.department != null and !teacherFilter.department.isEmpty()}" th:text="${teacherFilter.department.size()}">1</span></summary>
+            <div class="multi-menu">
+              <label th:each="department : ${departments}"><input type="checkbox" name="department" th:value="${department}" th:checked="${#lists.contains(teacherFilter.department, department)}"><span th:text="${department}">Department</span></label>
+            </div>
+          </details>
+          <details class="multi-filter">
+            <summary>Position<span class="multi-count" th:if="${teacherFilter.position != null and !teacherFilter.position.isEmpty()}" th:text="${teacherFilter.position.size()}">1</span></summary>
+            <div class="multi-menu">
+              <label th:each="position : ${positions}"><input type="checkbox" name="position" th:value="${position}" th:checked="${#lists.contains(teacherFilter.position, position)}"><span th:text="${position}">Position</span></label>
+            </div>
+          </details>
+          <details class="multi-filter">
+            <summary>Specialisation<span class="multi-count" th:if="${teacherFilter.specialisation != null and !teacherFilter.specialisation.isEmpty()}" th:text="${teacherFilter.specialisation.size()}">1</span></summary>
+            <div class="multi-menu">
+              <label th:each="item : ${specialisations}"><input type="checkbox" name="specialisation" th:value="${item}" th:checked="${#lists.contains(teacherFilter.specialisation, item)}"><span th:text="${item}">Specialisation</span></label>
+            </div>
+          </details>
+          <label class="compact-control"><span>Start from</span><input type="date" name="startFrom" th:value="${teacherFilter.startFrom != null ? teacherFilter.startFrom.toString() : ''}"></label>
+          <label class="compact-control"><span>to</span><input type="date" name="startTo" th:value="${teacherFilter.startTo != null ? teacherFilter.startTo.toString() : ''}"></label>
+          <label class="compact-control"><span>End from</span><input type="date" name="endFrom" th:value="${teacherFilter.endFrom != null ? teacherFilter.endFrom.toString() : ''}"></label>
+          <label class="compact-control"><span>to</span><input type="date" name="endTo" th:value="${teacherFilter.endTo != null ? teacherFilter.endTo.toString() : ''}"></label>
+          <label class="compact-control"><span>Active on</span><input type="date" name="activeOn" th:value="${teacherFilter.activeOn != null ? teacherFilter.activeOn.toString() : ''}"></label>
+          <label class="compact-control"><span>Sort</span>
+            <select name="sort">
+              <option value="id,asc" th:selected="${sortParam == 'id,asc'}">Newest ID</option>
+              <option value="name,asc" th:selected="${sortParam == 'name,asc'}">Name A–Z</option>
+              <option value="name,desc" th:selected="${sortParam == 'name,desc'}">Name Z–A</option>
+              <option value="code,asc" th:selected="${sortParam == 'code,asc'}">Code</option>
+              <option value="department,asc" th:selected="${sortParam == 'department,asc'}">Department</option>
+              <option value="position,asc" th:selected="${sortParam == 'position,asc'}">Position</option>
+              <option value="startDate,desc" th:selected="${sortParam == 'startDate,desc'}">Latest start date</option>
+              <option value="status,asc" th:selected="${sortParam == 'status,asc'}">Status</option>
+            </select>
+          </label>
+          <label class="compact-control"><span>Rows</span>
+            <select name="size">
+              <option value="10" th:selected="${teacherPage.size == 10}">10</option>
+              <option value="20" th:selected="${teacherPage.size == 20}">20</option>
+              <option value="50" th:selected="${teacherPage.size == 50}">50</option>
+              <option value="100" th:selected="${teacherPage.size == 100}">100</option>
+            </select>
+          </label>
+          <span class="filter-actions">
+            <button class="btn btn-primary btn-sm" type="submit">Apply filters</button>
+            <a class="btn btn-secondary btn-sm" th:href="@{/admin/teachers}">Reset</a>
+          </span>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Teacher</th><th>Code</th><th>Email</th><th>Department</th><th>Position</th><th>Specialisation</th><th>Employment</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="teacher : ${teachers}">
+                <td>
+                  <div class="person-cell">
+                    <span class="avatar tone-indigo" th:text="${#strings.substring(teacher.name, 0, 1)}">T</span>
+                    <div class="person-copy"><b th:text="${teacher.name}">Teacher name</b><small th:text="${teacher.code}">TCH-001</small></div>
+                  </div>
+                </td>
+                <td th:text="${teacher.code}">TCH-001</td>
+                <td th:text="${teacher.email}">teacher@orbit.edu</td>
+                <td><span class="badge neutral" th:text="${teacher.department}">Department</span></td>
+                <td th:text="${teacher.position}">Position</td>
+                <td th:text="${teacher.specialisation != null and !teacher.specialisation.isBlank() ? teacher.specialisation : '—'}">Specialisation</td>
+                <td><span class="badge" th:classappend="${teacher.employmentType == 'PART_TIME' ? ' info' : ' success'}" th:text="${teacher.employmentType == 'PART_TIME' ? 'Part time' : 'Permanent'}">Permanent</span></td>
+                <td><span class="badge" th:classappend="${teacher.status == 'ACTIVE' ? ' teal' : (teacher.status == 'ON_LEAVE' ? ' warning' : ' neutral')}"><i></i><span th:text="${teacher.status}">ACTIVE</span></span></td>
+                <td>
+                  <div class="row-actions">
+                    <a class="icon-btn" th:href="@{/admin/teachers(edit=${teacher.id})}" title="Edit teacher" aria-label="Edit teacher"><svg class="icon"><use href="#i-edit"></use></svg></a>
+                    <form th:action="@{/admin/teachers/{id}/delete(id=${teacher.id})}" method="post" data-confirm="Delete this teacher?" data-confirm-label="Delete teacher" data-confirm-tone="danger">
+                      <button class="icon-btn danger" type="submit" title="Delete teacher" aria-label="Delete teacher"><svg class="icon"><use href="#i-trash"></use></svg></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(teachers)}"><td colspan="9"><div class="inline-empty"><svg class="icon"><use href="#i-info"></use></svg><span>No teachers match these filters.</span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span th:text="|Showing ${teacherPage.rangeStart}–${teacherPage.rangeEnd} of ${teacherPage.totalElements} teachers|">Showing 0–0 of 0 teachers</span>
+          <div class="pagination" th:if="${teacherPage.totalPages > 1}">
+            <a class="btn btn-secondary btn-sm" th:if="${prevPageUrl != null}" th:href="${prevPageUrl}">Previous</a>
+            <span class="btn btn-secondary btn-sm is-disabled" th:unless="${prevPageUrl != null}">Previous</span>
+            <span class="muted" th:text="${'Page ' + (teacherPage.page + 1) + ' of ' + teacherPage.totalPages}">Page 1 of 1</span>
+            <a class="btn btn-secondary btn-sm" th:if="${nextPageUrl != null}" th:href="${nextPageUrl}">Next</a>
+            <span class="btn btn-secondary btn-sm is-disabled" th:unless="${nextPageUrl != null}">Next</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+  </div>
+</div>
+
+<div class="sidebar-scrim" id="sidebarScrim"></div>
+
+<!-- Add / Edit teacher modal -->
+<div class="modal-backdrop" th:classappend="${(teacherForm != null and teacherForm.id != null and teacherForm.id != 0) or (openTeacherModal != null and openTeacherModal)} ? '' : ' hidden'" id="teacherModal" role="presentation">
+  <section class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+    <div class="modal-header">
+      <div>
+        <h2 id="teacherModalTitle" th:text="${teacherForm != null and teacherForm.id != null and teacherForm.id != 0} ? 'Edit teacher' : 'Add teacher'">Add teacher</h2>
+        <p th:text="${teacherForm != null and teacherForm.id != null and teacherForm.id != 0} ? 'Update this teaching profile and employment details.' : 'Create a teaching profile and sign-in account.'">Create a teaching profile and sign-in account.</p>
+      </div>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close dialog"><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="modal-content">
+      <form id="teacherForm" class="orbit-form" th:object="${teacherForm}" th:action="${teacherForm != null and teacherForm.id != null and teacherForm.id != 0} ? @{/admin/teachers/{id}(id=${teacherForm.id})} : @{/admin/teachers}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="teacher-name">Full name<em>*</em></label>
+            <input id="teacher-name" type="text" th:field="*{name}" placeholder="e.g. Aye Chan" required>
+            <small class="field-error" data-error-for="name"></small>
+          </div>
+          <div class="field" th:if="${teacherForm != null and teacherForm.id != null and teacherForm.id != 0}">
+            <label for="teacher-code">Teacher code<em>*</em></label>
+            <input id="teacher-code" type="text" th:field="*{code}" placeholder="e.g. TCH-101" required>
+            <small class="field-error" data-error-for="code"></small>
+          </div>
+          <div class="field">
+            <label for="teacher-email">Email address<em>*</em></label>
+            <input id="teacher-email" type="email" th:field="*{email}" placeholder="name@orbit.edu" required>
+            <small class="field-error" data-error-for="email"></small>
+          </div>
+          <div class="field">
+            <label for="teacher-phone">Phone number</label>
+            <input id="teacher-phone" type="tel" th:field="*{phone}" placeholder="+95 9 000 000 000">
+            <small class="field-error" data-error-for="phone"></small>
+          </div>
+          <div class="field full">
+            <label for="teacher-address">Address<em>*</em></label>
+            <input id="teacher-address" type="text" th:field="*{address}" placeholder="House no., street, city" required>
+            <small class="field-error" data-error-for="address"></small>
+          </div>
+          <div class="field">
+            <label for="teacher-department">Department<em>*</em></label>
+            <select id="teacher-department" th:field="*{department}" required>
+              <option value="">Select department</option>
+              <option value="IT Fundamentals">IT Fundamentals</option>
+              <option value="Information Processing">Information Processing</option>
+              <option value="Languages">Languages</option>
+              <option value="Science">Science</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="General">General</option>
+            </select>
+            <small class="field-error" data-error-for="department"></small>
+          </div>
+          <div class="field">
+            <label for="teacher-position">Position title<em>*</em></label>
+            <input id="teacher-position" type="text" th:field="*{position}" placeholder="e.g. FE Instructor" required>
+            <small class="field-error" data-error-for="position"></small>
+          </div>
+          <div class="field">
+            <label for="teacher-specialisation">Specialisation</label>
+            <input id="teacher-specialisation" type="text" th:field="*{specialisation}" placeholder="e.g. Software Engineering">
+            <small class="field-error" data-error-for="specialisation"></small>
+          </div>
+          <div class="field">
+            <label for="teacher-employment-type">Employment type<em>*</em></label>
+            <select id="teacher-employment-type" th:field="*{employmentType}" required>
+              <option value="PERMANENT">Permanent</option>
+              <option value="PART_TIME">Part time</option>
+            </select>
+            <small class="field-error" data-error-for="employmentType"></small>
+          </div>
+          <div class="field">
+            <label for="teacher-status">Status<em>*</em></label>
+            <select id="teacher-status" th:field="*{status}" required>
+              <option value="ACTIVE">Active</option>
+              <option value="ON_LEAVE">On leave</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+            <small class="field-error" data-error-for="status"></small>
+          </div>
+          <div class="field">
+            <label for="teacher-start-date">Start date<em>*</em></label>
+            <input id="teacher-start-date" type="date" name="startDate" th:value="${teacherForm != null and teacherForm.startDate != null ? #dates.format(teacherForm.startDate, 'yyyy-MM-dd') : ''}" required>
+            <small class="field-error" data-error-for="startDate"></small>
+          </div>
+          <div class="field" th:if="${teacherForm != null and teacherForm.id != null and teacherForm.id != 0}">
+            <label for="teacher-end-date">End date (optional)</label>
+            <input id="teacher-end-date" type="date" name="endDate" th:value="${teacherForm != null and teacherForm.endDate != null ? #dates.format(teacherForm.endDate, 'yyyy-MM-dd') : ''}">
+            <small class="field-error" data-error-for="endDate"></small>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" th:text="${teacherForm != null and teacherForm.id != null and teacherForm.id != 0} ? 'Save changes' : 'Create teacher'">Create teacher</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<div th:replace="~{fragments/overlays :: confirm}"></div>
+<div th:replace="~{fragments/overlays :: toast}"></div>
+<th:block th:replace="~{fragments/overlays :: scripts}"></th:block>
+</body>
+</html>

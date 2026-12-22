@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div class="modal-backdrop hidden" id="composeModal" role="presentation" th:fragment="composeModal">
+  <section class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="composeModalTitle">
+    <div class="modal-header">
+      <div>
+        <h2 id="composeModalTitle">Publish announcement</h2>
+        <p>Send a notification to students, teachers or administrators.</p>
+      </div>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close dialog"><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="modal-content">
+      <form id="composeForm" class="orbit-form" data-client-form="compose" data-toast="Announcement published" data-submitted="Just now" action="#" method="post" novalidate>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="composeTitle">Title<em>*</em></label>
+            <input id="composeTitle" name="title" type="text" placeholder="e.g. Timetable update" required>
+            <small class="field-error" data-error-for="title"></small>
+          </div>
+          <div class="field">
+            <label for="composeAudience">Audience<em>*</em></label>
+            <select id="composeAudience" name="audience" required>
+              <option value="STUDENT" data-label="Student" data-badge-class="teal">Students</option>
+              <option value="TEACHER" data-label="Teacher" data-badge-class="amber">Teachers</option>
+              <option value="ADMIN" data-label="Administrator" data-badge-class="info">Administrators</option>
+              <option value="ALL" data-label="Everyone" data-badge-class="neutral">Everyone</option>
+            </select>
+            <small class="field-error" data-error-for="audience"></small>
+          </div>
+          <div class="field">
+            <label for="composePriority">Priority<em>*</em></label>
+            <select id="composePriority" name="priority" required>
+              <option value="STANDARD" data-label="Standard" data-badge-class="neutral">Standard</option>
+              <option value="IMPORTANT" data-label="Important" data-badge-class="danger">Important</option>
+            </select>
+            <small class="field-error" data-error-for="priority"></small>
+          </div>
+          <div class="field full">
+            <label for="composeMessage">Message<em>*</em></label>
+            <textarea id="composeMessage" name="message" rows="4" placeholder="Write the announcement message" required></textarea>
+            <small class="field-error" data-error-for="message"></small>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish announcement</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+</body>
+</html>
