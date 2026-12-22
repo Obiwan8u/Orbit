@@ -225,6 +225,28 @@
     return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
   }
 
+  function formatTime12(value) {
+    if (!value) return '';
+    const parts = String(value).split(':');
+    if (parts.length < 2) return value;
+    let hour = parseInt(parts[0], 10);
+    const minute = parts[1];
+    if (isNaN(hour) || isNaN(parseInt(minute, 10))) return value;
+    const suffix = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12 || 12;
+    return hour + ':' + minute + ' ' + suffix;
+  }
+
+  function toTimeInput(text) {
+    const match = String(text || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+    if (!match) return '';
+    let hour = parseInt(match[1], 10);
+    const suffix = (match[3] || '').toUpperCase();
+    if (suffix === 'PM' && hour < 12) hour += 12;
+    if (suffix === 'AM' && hour === 12) hour = 0;
+    return String(hour).padStart(2, '0') + ':' + match[2];
+  }
+
   function resetFormState(form) {
     form.classList.remove('was-validated');
     $$('.field', form).forEach(field => field.classList.remove('invalid'));
@@ -434,6 +456,18 @@
     }
   }
 
+  function syncTimeRange(form, startSelector, endSelector) {
+    const start = form.querySelector(startSelector);
+    const end = form.querySelector(endSelector);
+    if (!start || !end) return;
+    if (start.value) end.min = start.value;
+    if (start.value && end.value && end.value <= start.value) {
+      end.setCustomValidity(end.dataset.error || '');
+    } else {
+      end.setCustomValidity('');
+    }
+  }
+
   function submitLeave(form) {
     const typeEl = form.querySelector('#leaveType');
     const start = form.querySelector('#leaveStart').value;
@@ -630,19 +664,17 @@
     if (heading) heading.textContent = row ? form.dataset.editTitle : form.dataset.createTitle;
     if (row) {
       const tds = row.querySelectorAll('td');
-      const subject = row.querySelector('.subject-pill')?.textContent.trim() || tds[0].textContent.trim();
+      const subject = row.querySelector('.subject-pill')?.textContent.trim() || '';
       form.querySelector('#sessionId').value = action.dataset.id || '';
       form.querySelector('#sessionSubject').value = subject;
-      form.querySelector('#sessionCourse').value = row.dataset.filterCourse || '';
-      form.querySelector('#sessionTeacher').value = tds[2].textContent.trim();
-      form.querySelector('#sessionDay').value = row.dataset.filterDay || '';
-      const timeText = tds[3].querySelector('.cell-sub')?.textContent.trim() || '';
-      const sep = form.dataset.rangeSeparator || ' – ';
-      const parts = timeText.split(sep).map(part => part.trim());
-      form.querySelector('#sessionStart').value = parts[0] || '';
-      form.querySelector('#sessionEnd').value = parts.slice(1).join(sep) || '';
-      form.querySelector('#sessionRoom').value = tds[4].textContent.trim();
+      form.querySelector('#sessionCourse').value = row.dataset.course || row.dataset.filterCourse || '';
+      form.querySelector('#sessionTeacher').value = row.dataset.teacher || '';
+      form.querySelector('#sessionDate').value = row.dataset.date || '';
+      form.querySelector('#sessionStart').value = toTimeInput(tds[3]?.textContent || '');
+      form.querySelector('#sessionEnd').value = toTimeInput(tds[4]?.textContent || '');
+      form.querySelector('#sessionLocation').value = tds[5]?.textContent.trim() || '';
     }
+    syncTimeRange(form, '#sessionStart', '#sessionEnd');
     openModal('sessionModal');
   }
 
@@ -652,11 +684,10 @@
     const courseSel = form.querySelector('#sessionCourse');
     const courseOpt = courseSel.options[courseSel.selectedIndex];
     const teacher = form.querySelector('#sessionTeacher').value;
-    const daySel = form.querySelector('#sessionDay');
-    const dayOpt = daySel.options[daySel.selectedIndex];
-    const start = form.querySelector('#sessionStart').value.trim();
-    const end = form.querySelector('#sessionEnd').value.trim();
-    const room = form.querySelector('#sessionRoom').value.trim();
+    const date = form.querySelector('#sessionDate').value;
+    const location = form.querySelector('#sessionLocation').value;
+    const start = form.querySelector('#sessionStart').value;
+    const end = form.querySelector('#sessionEnd').value;
     const table = $('table[data-table="admin-timetable"]');
     if (!table) return;
     let row = id ? findRowByAction('edit-session', id) : null;
@@ -666,23 +697,30 @@
       if (!template) return;
       row = template.content.firstElementChild.cloneNode(true);
     }
+    const course = courseSel.value;
     const courseLabel = courseOpt.textContent.trim();
     const batch = courseOpt.dataset.batch || '';
-    row.dataset.filterDay = daySel.value;
-    row.dataset.filterCourse = courseSel.value;
-    row.dataset.search = [subject, courseLabel, batch, teacher, dayOpt.textContent.trim(), daySel.value, start, end, room].join(' ').toLowerCase();
+    const startText = formatTime12(start);
+    const endText = formatTime12(end);
+    const dateText = formatDate(date);
+    const entryId = isEdit ? id : nextId('S-', $$('[data-action="edit-session"][data-id], [data-action="delete-session"][data-id]').map(btn => btn.dataset.id));
+    row.dataset.date = date;
+    row.dataset.filterDate = date;
+    row.dataset.filterCourse = course;
+    row.dataset.course = course;
+    row.dataset.courseLabel = courseLabel;
+    row.dataset.batch = batch;
+    row.dataset.teacher = teacher;
+    row.dataset.search = [entryId, subject, courseLabel, batch, teacher, dateText, date, startText, endText, location].join(' ').toLowerCase();
+    setText(row, '[data-field="id"]', entryId);
     setText(row, '[data-field="subject"]', subject);
-    setText(row, '[data-field="course"]', courseLabel);
-    setText(row, '[data-field="batch"]', batch);
-    setText(row, '[data-field="teacher"]', teacher);
-    setText(row, '[data-field="day"]', dayOpt.textContent.trim());
-    setText(row, '[data-field="start"]', start);
-    setText(row, '[data-field="end"]', end);
-    setText(row, '[data-field="room"]', room);
+    setText(row, '[data-field="meta"]', courseLabel + ' · ' + teacher);
+    setText(row, '[data-field="date"]', dateText);
+    setText(row, '[data-field="start"]', startText);
+    setText(row, '[data-field="end"]', endText);
+    setText(row, '[data-field="location"]', location);
     if (!isEdit) {
-      const ids = $$('[data-action="edit-session"][data-id], [data-action="delete-session"][data-id]').map(btn => btn.dataset.id);
-      const newId = nextId('S-', ids);
-      row.querySelectorAll('[data-action]').forEach(btn => { btn.dataset.id = newId; });
+      row.querySelectorAll('[data-action]').forEach(btn => { btn.dataset.id = entryId; });
       insertRow(table, row);
     }
     updateSessionStats();
@@ -706,16 +744,11 @@
       form.querySelector('#meetingTitle').value = row.querySelector('.person-copy b')?.textContent.trim() || '';
       form.querySelector('#meetingDescription').value = row.querySelector('.person-copy small')?.textContent.trim() || '';
       form.querySelector('#meetingDate').value = row.dataset.date || '';
-      form.querySelector('#meetingTime').value = cells[2]?.textContent.trim() || '';
-      form.querySelector('#meetingLocation').value = cells[3]?.textContent.trim() || '';
-      const badgeText = (cells[4]?.querySelector('.badge')?.textContent || '').trim();
-      const audienceSel = form.querySelector('#meetingAudience');
-      const match = Array.from(audienceSel.options).find(opt =>
-        opt.value.toUpperCase() === badgeText.toUpperCase() ||
-        (opt.dataset.label || '').toUpperCase() === badgeText.toUpperCase() ||
-        opt.textContent.trim().toUpperCase() === badgeText.toUpperCase());
-      if (match) audienceSel.value = match.value;
+      form.querySelector('#meetingStart').value = row.dataset.start || toTimeInput(cells[2]?.textContent || '');
+      form.querySelector('#meetingEnd').value = row.dataset.end || toTimeInput(cells[3]?.textContent || '');
+      form.querySelector('#meetingLocation').value = cells[4]?.textContent.trim() || '';
     }
+    syncTimeRange(form, '#meetingStart', '#meetingEnd');
     openModal('meetingModal');
   }
 
@@ -724,11 +757,9 @@
     const title = form.querySelector('#meetingTitle').value.trim();
     const description = form.querySelector('#meetingDescription').value.trim();
     const date = form.querySelector('#meetingDate').value;
-    const time = form.querySelector('#meetingTime').value.trim();
-    const location = form.querySelector('#meetingLocation').value.trim();
-    const audienceSel = form.querySelector('#meetingAudience');
-    const audienceOpt = audienceSel.options[audienceSel.selectedIndex];
-    const audienceLabel = audienceOpt.dataset.label || audienceOpt.textContent.trim();
+    const location = form.querySelector('#meetingLocation').value;
+    const start = form.querySelector('#meetingStart').value;
+    const end = form.querySelector('#meetingEnd').value;
     const table = $('table[data-table="admin-meetings"]');
     if (!table) return;
     let row = id ? findRowByAction('edit-meeting', id) : null;
@@ -738,18 +769,19 @@
       if (!template) return;
       row = template.content.firstElementChild.cloneNode(true);
     }
+    const startText = formatTime12(start);
+    const endText = formatTime12(end);
+    const dateText = formatDate(date);
     row.dataset.date = date;
-    row.dataset.search = [title, description, location, formatDate(date), date, audienceLabel].join(' ').toLowerCase();
+    row.dataset.start = start;
+    row.dataset.end = end;
+    row.dataset.search = [title, description, dateText, date, startText, endText, location].join(' ').toLowerCase();
     setText(row, '.person-copy b', title);
     setText(row, '.person-copy small', description);
-    if (row.children[1]) row.children[1].textContent = formatDate(date);
-    if (row.children[2]) row.children[2].textContent = time;
-    if (row.children[3]) row.children[3].textContent = location;
-    const badge = row.children[4]?.querySelector('.badge');
-    if (badge) {
-      badge.className = 'badge neutral';
-      badge.textContent = audienceLabel;
-    }
+    if (row.children[1]) row.children[1].textContent = dateText;
+    if (row.children[2]) row.children[2].textContent = startText;
+    if (row.children[3]) row.children[3].textContent = endText;
+    if (row.children[4]) row.children[4].textContent = location;
     if (!isEdit) {
       const ids = $$('[data-action="edit-meeting"][data-id], [data-action="delete-meeting"][data-id]').map(btn => btn.dataset.id);
       const newId = nextId('M-', ids);
@@ -1016,6 +1048,8 @@
     if (!kind) return;
     event.preventDefault();
     if (kind === 'leave') syncLeaveValidation(form);
+    else if (kind === 'session') syncTimeRange(form, '#sessionStart', '#sessionEnd');
+    else if (kind === 'meeting') syncTimeRange(form, '#meetingStart', '#meetingEnd');
     if (!form.checkValidity()) {
       form.classList.add('was-validated');
       const firstInvalid = form.querySelector(':invalid');
@@ -1032,6 +1066,16 @@
   $$('#leaveForm #leaveStart, #leaveForm #leaveEnd').forEach(input => {
     input.addEventListener('input', () => syncLeaveValidation(input.form));
     input.addEventListener('change', () => syncLeaveValidation(input.form));
+  });
+
+  $$('#sessionForm #sessionStart, #sessionForm #sessionEnd').forEach(input => {
+    input.addEventListener('input', () => syncTimeRange(input.form, '#sessionStart', '#sessionEnd'));
+    input.addEventListener('change', () => syncTimeRange(input.form, '#sessionStart', '#sessionEnd'));
+  });
+
+  $$('#meetingForm #meetingStart, #meetingForm #meetingEnd').forEach(input => {
+    input.addEventListener('input', () => syncTimeRange(input.form, '#meetingStart', '#meetingEnd'));
+    input.addEventListener('change', () => syncTimeRange(input.form, '#meetingStart', '#meetingEnd'));
   });
 
   /* ---------- Main click actions ---------- */

@@ -65,35 +65,11 @@
             </div>
           </details>
           <details class="multi-filter">
-            <summary>Employment<span class="multi-count" th:if="${teacherFilter.employmentType != null and !teacherFilter.employmentType.isEmpty()}" th:text="${teacherFilter.employmentType.size()}">1</span></summary>
-            <div class="multi-menu">
-              <label><input type="checkbox" name="employmentType" value="PERMANENT" th:checked="${#lists.contains(teacherFilter.employmentType, 'PERMANENT')}"> Permanent</label>
-              <label><input type="checkbox" name="employmentType" value="PART_TIME" th:checked="${#lists.contains(teacherFilter.employmentType, 'PART_TIME')}"> Part time</label>
-            </div>
-          </details>
-          <details class="multi-filter">
             <summary>Department<span class="multi-count" th:if="${teacherFilter.department != null and !teacherFilter.department.isEmpty()}" th:text="${teacherFilter.department.size()}">1</span></summary>
             <div class="multi-menu">
               <label th:each="department : ${departments}"><input type="checkbox" name="department" th:value="${department}" th:checked="${#lists.contains(teacherFilter.department, department)}"><span th:text="${department}">Department</span></label>
             </div>
           </details>
-          <details class="multi-filter">
-            <summary>Position<span class="multi-count" th:if="${teacherFilter.position != null and !teacherFilter.position.isEmpty()}" th:text="${teacherFilter.position.size()}">1</span></summary>
-            <div class="multi-menu">
-              <label th:each="position : ${positions}"><input type="checkbox" name="position" th:value="${position}" th:checked="${#lists.contains(teacherFilter.position, position)}"><span th:text="${position}">Position</span></label>
-            </div>
-          </details>
-          <details class="multi-filter">
-            <summary>Specialisation<span class="multi-count" th:if="${teacherFilter.specialisation != null and !teacherFilter.specialisation.isEmpty()}" th:text="${teacherFilter.specialisation.size()}">1</span></summary>
-            <div class="multi-menu">
-              <label th:each="item : ${specialisations}"><input type="checkbox" name="specialisation" th:value="${item}" th:checked="${#lists.contains(teacherFilter.specialisation, item)}"><span th:text="${item}">Specialisation</span></label>
-            </div>
-          </details>
-          <label class="compact-control"><span>Start from</span><input type="date" name="startFrom" th:value="${teacherFilter.startFrom != null ? teacherFilter.startFrom.toString() : ''}"></label>
-          <label class="compact-control"><span>to</span><input type="date" name="startTo" th:value="${teacherFilter.startTo != null ? teacherFilter.startTo.toString() : ''}"></label>
-          <label class="compact-control"><span>End from</span><input type="date" name="endFrom" th:value="${teacherFilter.endFrom != null ? teacherFilter.endFrom.toString() : ''}"></label>
-          <label class="compact-control"><span>to</span><input type="date" name="endTo" th:value="${teacherFilter.endTo != null ? teacherFilter.endTo.toString() : ''}"></label>
-          <label class="compact-control"><span>Active on</span><input type="date" name="activeOn" th:value="${teacherFilter.activeOn != null ? teacherFilter.activeOn.toString() : ''}"></label>
           <label class="compact-control"><span>Sort</span>
             <select name="sort">
               <option value="id,asc" th:selected="${sortParam == 'id,asc'}">Newest ID</option>

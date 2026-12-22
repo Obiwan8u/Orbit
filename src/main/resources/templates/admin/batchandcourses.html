@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Batches & courses')}"></head>
+<body>
+<div th:replace="~{fragments/icons :: sprite}"></div>
+
+<div class="app-shell" id="appShell">
+  <aside th:replace="~{fragments/sidebar :: admin(active='batches')}"></aside>
+  <div class="app-main">
+    <header th:replace="~{fragments/topbar :: topbar(title='Batches & courses', group='Academics', role='ADMIN')}"></header>
+
+    <main class="content" id="content" tabindex="-1">
+      <div class="page-header">
+        <div class="page-header-copy">
+          <h1>Batches &amp; courses</h1>
+          <p>Create academic batches, maintain courses, and manage rooms and capacity.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" type="button" data-modal-open="batchModal"><svg class="icon"><use href="#i-plus"></use></svg>Add batch</button>
+          <button class="btn btn-primary" type="button" data-modal-open="courseModal"><svg class="icon"><use href="#i-plus"></use></svg>Add course</button>
+        </div>
+      </div>
+
+      <div class="inline-empty" th:if="${param.filterError != null}" style="margin-bottom:14px">
+        <svg class="icon"><use href="#i-info"></use></svg><span th:text="${param.filterError[0]}">Invalid filter value.</span>
+      </div>
+
+      <section class="stat-grid">
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-icon indigo"><svg class="icon"><use href="#i-layers"></use></svg></span></div>
+          <p class="stat-label">Total courses</p>
+          <div class="stat-value" th:text="${totalCourses ?: 0}">0</div>
+          <p class="stat-foot">All course records</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-icon teal"><svg class="icon"><use href="#i-check-circle"></use></svg></span></div>
+          <p class="stat-label">Active courses</p>
+          <div class="stat-value" th:text="${activeCourses ?: 0}">0</div>
+          <p class="stat-foot">Open for enrolment</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-icon amber"><svg class="icon"><use href="#i-calendar"></use></svg></span></div>
+          <p class="stat-label">Total batches</p>
+          <div class="stat-value" th:text="${totalBatches ?: 0}">0</div>
+          <p class="stat-foot">Academic groups</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-icon rose"><svg class="icon"><use href="#i-users"></use></svg></span></div>
+          <p class="stat-label">Total capacity</p>
+          <div class="stat-value" th:text="${totalCapacity ?: 0}">0</div>
+          <p class="stat-foot">Seats across courses</p>
+        </article>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="table-head">
+          <div class="table-title"><h2>Batches</h2><p>Academic years and study groups — filter by dates or find batches active on a specific day</p></div>
+        </div>
+        <form class="table-controls" method="get" th:action="@{/admin/batchandcourses}">
+          <!-- Preserve course panel filters when applying batch filters -->
+          <input type="hidden" name="courseQ" th:if="${courseFilter.q != null}" th:value="${courseFilter.q}">
+          <input type="hidden" name="courseStatus" th:each="s : ${courseFilter.status}" th:value="${s}">
+          <input type="hidden" name="courseRoom" th:each="r : ${courseFilter.room}" th:value="${r}">
+          <input type="hidden" name="courseCapacityMin" th:if="${courseFilter.capacityMin != null}" th:value="${courseFilter.capacityMin}">
+          <input type="hidden" name="courseCapacityMax" th:if="${courseFilter.capacityMax != null}" th:value="${courseFilter.capacityMax}">
+          <input type="hidden" name="courseSort" th:value="${courseSortParam}">
+          <input type="hidden" name="courseSize" th:value="${coursePage.size}">
+
+          <label class="search-control"><svg class="icon"><use href="#i-search"></use></svg>
+            <input type="search" name="batchQ" th:value="${batchFilter.q}" placeholder="Search batches by name, academic year or description…" autocomplete="off">
+          </label>
+          <details class="multi-filter">
+            <summary>Status<span class="multi-count" th:if="${!batchFilter.status.isEmpty()}" th:text="${batchFilter.status.size()}">1</span></summary>
+            <div class="multi-menu">
+              <label><input type="checkbox" name="batchStatus" value="ACTIVE" th:checked="${#lists.contains(batchFilter.status, 'ACTIVE')}"> Active</label>
+              <label><input type="checkbox" name="batchStatus" value="INACTIVE" th:checked="${#lists.contains(batchFilter.status, 'INACTIVE')}"> Inactive</label>
+            </div>
+          </details>
+          <details class="multi-filter">
+            <summary>Academic year<span class="multi-count" th:if="${!batchFilter.academicYear.isEmpty()}" th:text="${batchFilter.academicYear.size()}">1</span></summary>
+            <div class="multi-menu">
+              <label th:each="year : ${academicYears}"><input type="checkbox" name="batchAcademicYear" th:value="${year}" th:checked="${#lists.contains(batchFilter.academicYear, year)}"><span th:text="${year}">2026–2027</span></label>
+              <span class="multi-empty" th:if="${#lists.isEmpty(academicYears)}">No academic years yet</span>
+            </div>
+          </details>
+          <label class="compact-control"><span>Start from</span><input type="date" name="batchStartFrom" th:value="${batchFilter.startFrom != null ? batchFilter.startFrom.toString() : ''}"></label>
+          <label class="compact-control"><span>to</span><input type="date" name="batchStartTo" th:value="${batchFilter.startTo != null ? batchFilter.startTo.toString() : ''}"></label>
+          <label class="compact-control"><span>End from</span><input type="date" name="batchEndFrom" th:value="${batchFilter.endFrom != null ? batchFilter.endFrom.toString() : ''}"></label>
+          <label class="compact-control"><span>to</span><input type="date" name="batchEndTo" th:value="${batchFilter.endTo != null ? batchFilter.endTo.toString() : ''}"></label>
+          <label class="compact-control"><span>Active on</span><input type="date" name="batchActiveOn" th:value="${batchFilter.activeOn != null ? batchFilter.activeOn.toString() : ''}"></label>
+          <label class="compact-control"><span>Sort</span>
+            <select name="batchSort">
+              <option value="id,asc" th:selected="${batchSortParam == 'id,asc'}">Newest ID</option>
+              <option value="name,asc" th:selected="${batchSortParam == 'name,asc'}">Name A–Z</option>
+              <option value="name,desc" th:selected="${batchSortParam == 'name,desc'}">Name Z–A</option>
+              <option value="academicYear,asc" th:selected="${batchSortParam == 'academicYear,asc'}">Academic year</option>
+              <option value="startDate,desc" th:selected="${batchSortParam == 'startDate,desc'}">Latest start date</option>
+              <option value="startDate,asc" th:selected="${batchSortParam == 'startDate,asc'}">Earliest start date</option>
+              <option value="endDate,desc" th:selected="${batchSortParam == 'endDate,desc'}">Latest end date</option>
+              <option value="status,asc" th:selected="${batchSortParam == 'status,asc'}">Status</option>
+            </select>
+          </label>
+          <label class="compact-control"><span>Rows</span>
+            <select name="batchSize">
+              <option value="10" th:selected="${batchPage.size == 10}">10</option>
+              <option value="20" th:selected="${batchPage.size == 20}">20</option>
+              <option value="50" th:selected="${batchPage.size == 50}">50</option>
+              <option value="100" th:selected="${batchPage.size == 100}">100</option>
+            </select>
+          </label>
+          <span class="filter-actions">
+            <button class="btn btn-primary btn-sm" type="submit">Apply filters</button>
+            <a class="btn btn-secondary btn-sm" th:href="@{/admin/batchandcourses}">Reset</a>
+          </span>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Batch</th><th>Academic year</th><th>Start date</th><th>End date</th><th>Status</th><th>Description</th><th></th></tr></thead>
+            <tbody>
+              <tr th:each="batch : ${batches}">
+                <td><b th:text="${batch.name}">Batch</b></td>
+                <td th:text="${batch.academicYear}">2026–2027</td>
+                <td th:text="${batch.startDate != null ? #dates.format(batch.startDate, 'dd MMM yyyy') : '—'}">01 Jan 2026</td>
+                <td th:text="${batch.endDate != null ? #dates.format(batch.endDate, 'dd MMM yyyy') : '—'}">31 Dec 2026</td>
+                <td><span class="badge" th:classappend="${batch.status == 'ACTIVE'} ? ' teal' : ' neutral'"><i></i><span th:text="${batch.status}">ACTIVE</span></span></td>
+                <td th:text="${batch.description}">Description</td>
+                <td>
+                  <div class="row-actions">
+                    <a class="icon-btn" th:href="@{/admin/batchandcourses(editBatch=${batch.id})}" title="Edit batch" aria-label="Edit batch"><svg class="icon"><use href="#i-edit"></use></svg></a>
+                    <form th:action="@{/admin/batches/{id}/delete(id=${batch.id})}" method="post" data-confirm="Delete this batch?" data-confirm-label="Delete batch" data-confirm-tone="danger">
+                      <button class="icon-btn danger" type="submit" title="Delete batch" aria-label="Delete batch"><svg class="icon"><use href="#i-trash"></use></svg></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(batches)}"><td colspan="7"><div class="inline-empty"><svg class="icon"><use href="#i-info"></use></svg><span>No batches match these filters.</span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span th:text="|Showing ${batchPage.rangeStart}–${batchPage.rangeEnd} of ${batchPage.totalElements} batches|">Showing 0–0 of 0 batches</span>
+          <div class="pagination" th:if="${batchPage.totalPages > 1}">
+            <a class="btn btn-secondary btn-sm" th:if="${batchPrevPageUrl != null}" th:href="${batchPrevPageUrl}">Previous</a>
+            <span class="btn btn-secondary btn-sm is-disabled" th:unless="${batchPrevPageUrl != null}">Previous</span>
+            <span class="muted" th:text="${'Page ' + (batchPage.page + 1) + ' of ' + batchPage.totalPages}">Page 1 of 1</span>
+            <a class="btn btn-secondary btn-sm" th:if="${batchNextPageUrl != null}" th:href="${batchNextPageUrl}">Next</a>
+            <span class="btn btn-secondary btn-sm is-disabled" th:unless="${batchNextPageUrl != null}">Next</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="table-head">
+          <div class="table-title"><h2>Courses</h2><p>Rooms, capacity and availability</p></div>
+        </div>
+        <form class="table-controls" method="get" th:action="@{/admin/batchandcourses}">
+          <!-- Preserve batch panel filters when applying course filters -->
+          <input type="hidden" name="batchQ" th:if="${batchFilter.q != null}" th:value="${batchFilter.q}">
+          <input type="hidden" name="batchStatus" th:each="s : ${batchFilter.status}" th:value="${s}">
+          <input type="hidden" name="batchAcademicYear" th:each="y : ${batchFilter.academicYear}" th:value="${y}">
+          <input type="hidden" name="batchStartFrom" th:if="${batchFilter.startFrom != null}" th:value="${batchFilter.startFrom}">
+          <input type="hidden" name="batchStartTo" th:if="${batchFilter.startTo != null}" th:value="${batchFilter.startTo}">
+          <input type="hidden" name="batchEndFrom" th:if="${batchFilter.endFrom != null}" th:value="${batchFilter.endFrom}">
+          <input type="hidden" name="batchEndTo" th:if="${batchFilter.endTo != null}" th:value="${batchFilter.endTo}">
+          <input type="hidden" name="batchActiveOn" th:if="${batchFilter.activeOn != null}" th:value="${batchFilter.activeOn}">
+          <input type="hidden" name="batchSort" th:value="${batchSortParam}">
+          <input type="hidden" name="batchSize" th:value="${batchPage.size}">
+
+          <label class="search-control"><svg class="icon"><use href="#i-search"></use></svg>
+            <input type="search" name="courseQ" th:value="${courseFilter.q}" placeholder="Search courses by name or room…" autocomplete="off">
+          </label>
+          <details class="multi-filter">
+            <summary>Status<span class="multi-count" th:if="${!courseFilter.status.isEmpty()}" th:text="${courseFilter.status.size()}">1</span></summary>
+            <div class="multi-menu">
+              <label><input type="checkbox" name="courseStatus" value="ACTIVE" th:checked="${#lists.contains(courseFilter.status, 'ACTIVE')}"> Active</label>
+              <label><input type="checkbox" name="courseStatus" value="INACTIVE" th:checked="${#lists.contains(courseFilter.status, 'INACTIVE')}"> Inactive</label>
+            </div>
+          </details>
+          <details class="multi-filter">
+            <summary>Room<span class="multi-count" th:if="${!courseFilter.room.isEmpty()}" th:text="${courseFilter.room.size()}">1</span></summary>
+            <div class="multi-menu">
+              <label th:each="room : ${rooms}"><input type="checkbox" name="courseRoom" th:value="${room}" th:checked="${#lists.contains(courseFilter.room, room)}"><span th:text="${room}">B-203</span></label>
+              <span class="multi-empty" th:if="${#lists.isEmpty(rooms)}">No rooms yet</span>
+            </div>
+          </details>
+          <label class="compact-control"><span>Min capacity</span><input type="number" name="courseCapacityMin" min="0" step="1" th:value="${courseFilter.capacityMin}" placeholder="0"></label>
+          <label class="compact-control"><span>Max capacity</span><input type="number" name="courseCapacityMax" min="0" step="1" th:value="${courseFilter.capacityMax}" placeholder="Any"></label>
+          <label class="compact-control"><span>Sort</span>
+            <select name="courseSort">
+              <option value="id,asc" th:selected="${courseSortParam == 'id,asc'}">Newest ID</option>
+              <option value="name,asc" th:selected="${courseSortParam == 'name,asc'}">Name A–Z</option>
+              <option value="name,desc" th:selected="${courseSortParam == 'name,desc'}">Name Z–A</option>
+              <option value="room,asc" th:selected="${courseSortParam == 'room,asc'}">Room</option>
+              <option value="capacity,asc" th:selected="${courseSortParam == 'capacity,asc'}">Smallest capacity</option>
+              <option value="capacity,desc" th:selected="${courseSortParam == 'capacity,desc'}">Largest capacity</option>
+              <option value="status,asc" th:selected="${courseSortParam == 'status,asc'}">Status</option>
+            </select>
+          </label>
+          <label class="compact-control"><span>Rows</span>
+            <select name="courseSize">
+              <option value="10" th:selected="${coursePage.size == 10}">10</option>
+              <option value="20" th:selected="${coursePage.size == 20}">20</option>
+              <option value="50" th:selected="${coursePage.size == 50}">50</option>
+              <option value="100" th:selected="${coursePage.size == 100}">100</option>
+            </select>
+          </label>
+          <span class="filter-actions">
+            <button class="btn btn-primary btn-sm" type="submit">Apply filters</button>
+            <a class="btn btn-secondary btn-sm" th:href="@{/admin/batchandcourses}">Reset</a>
+          </span>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Course</th><th>Room</th><th>Capacity</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr th:each="course : ${courses}">
+                <td><b th:text="${course.name}">Course</b></td>
+                <td th:text="${course.room}">B-203</td>
+                <td th:text="${course.capacity}">30</td>
+                <td><span class="badge" th:classappend="${course.status == 'ACTIVE'} ? ' teal' : ' neutral'"><i></i><span th:text="${course.status}">ACTIVE</span></span></td>
+                <td>
+                  <div class="row-actions">
+                    <a class="icon-btn" th:href="@{/admin/batchandcourses(editCourse=${course.id})}" title="Edit course" aria-label="Edit course"><svg class="icon"><use href="#i-edit"></use></svg></a>
+                    <form th:action="@{/admin/courses/{id}/delete(id=${course.id})}" method="post" data-confirm="Delete this course?" data-confirm-label="Delete course" data-confirm-tone="danger">
+                      <button class="icon-btn danger" type="submit" title="Delete course" aria-label="Delete course"><svg class="icon"><use href="#i-trash"></use></svg></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(courses)}"><td colspan="5"><div class="inline-empty"><svg class="icon"><use href="#i-info"></use></svg><span>No courses match these filters.</span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span th:text="|Showing ${coursePage.rangeStart}–${coursePage.rangeEnd} of ${coursePage.totalElements} courses|">Showing 0–0 of 0 courses</span>
+          <div class="pagination" th:if="${coursePage.totalPages > 1}">
+            <a class="btn btn-secondary btn-sm" th:if="${coursePrevPageUrl != null}" th:href="${coursePrevPageUrl}">Previous</a>
+            <span class="btn btn-secondary btn-sm is-disabled" th:unless="${coursePrevPageUrl != null}">Previous</span>
+            <span class="muted" th:text="${'Page ' + (coursePage.page + 1) + ' of ' + coursePage.totalPages}">Page 1 of 1</span>
+            <a class="btn btn-secondary btn-sm" th:if="${courseNextPageUrl != null}" th:href="${courseNextPageUrl}">Next</a>
+            <span class="btn btn-secondary btn-sm is-disabled" th:unless="${courseNextPageUrl != null}">Next</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+  </div>
+</div>
+
+<div class="sidebar-scrim" id="sidebarScrim"></div>
+
+<!-- Add / Edit batch modal -->
+<div class="modal-backdrop" th:classappend="${(batchForm != null and batchForm.id != null and batchForm.id != 0) or (openBatchModal != null and openBatchModal)} ? '' : ' hidden'" id="batchModal" role="presentation">
+  <section class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
+    <div class="modal-header">
+      <div>
+        <h2 id="batchModalTitle" th:text="${batchForm != null and batchForm.id != null and batchForm.id != 0} ? 'Edit batch' : 'Add batch'">Add batch</h2>
+        <p th:text="${batchForm != null and batchForm.id != null and batchForm.id != 0} ? 'Update this academic batch.' : 'Create a new academic batch.'">Create a new academic batch.</p>
+      </div>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close dialog"><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="modal-content">
+      <form id="batchForm" class="orbit-form" th:object="${batchForm}" th:action="${batchForm != null and batchForm.id != null and batchForm.id != 0} ? @{/admin/batches/{id}(id=${batchForm.id})} : @{/admin/batches}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="form-grid">
+          <div class="field">
+            <label for="batch-name">Batch name<em>*</em></label>
+            <input id="batch-name" type="text" th:field="*{name}" placeholder="e.g. FE 2026" required>
+            <small class="field-error" data-error-for="name"></small>
+          </div>
+          <div class="field">
+            <label for="batch-academic-year">Academic year<em>*</em></label>
+            <input id="batch-academic-year" type="text" th:field="*{academicYear}" placeholder="2026–2027" required>
+            <small class="field-error" data-error-for="academicYear"></small>
+          </div>
+          <div class="field">
+            <label for="batch-start">Start date<em>*</em></label>
+            <input id="batch-start" type="date" name="startDate" th:value="${batchForm.startDate != null ? #dates.format(batchForm.startDate, 'yyyy-MM-dd') : ''}" required>
+            <small class="field-error" data-error-for="startDate"></small>
+          </div>
+          <div class="field">
+            <label for="batch-end">End date<em>*</em></label>
+            <input id="batch-end" type="date" name="endDate" th:value="${batchForm.endDate != null ? #dates.format(batchForm.endDate, 'yyyy-MM-dd') : ''}" required>
+            <small class="field-error" data-error-for="endDate"></small>
+          </div>
+          <div class="field">
+            <label for="batch-status">Status<em>*</em></label>
+            <select id="batch-status" th:field="*{status}" required><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
+            <small class="field-error" data-error-for="status"></small>
+          </div>
+          <div class="field full">
+            <label for="batch-description">Description</label>
+            <textarea id="batch-description" th:field="*{description}" rows="3" placeholder="Short description of this academic group"></textarea>
+            <small class="field-error" data-error-for="description"></small>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" th:text="${batchForm != null and batchForm.id != null and batchForm.id != 0} ? 'Save batch' : 'Create batch'">Create batch</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- Add / Edit course modal (formerly Course) -->
+<div class="modal-backdrop" th:classappend="${(courseForm != null and courseForm.id != null and courseForm.id != 0) or (openCourseModal != null and openCourseModal)} ? '' : ' hidden'" id="courseModal" role="presentation">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="courseModalTitle">
+    <div class="modal-header">
+      <div>
+        <h2 id="courseModalTitle" th:text="${courseForm != null and courseForm.id != null and courseForm.id != 0} ? 'Edit course' : 'Add course'">Add course</h2>
+        <p th:text="${courseForm != null and courseForm.id != null and courseForm.id != 0} ? 'Update this course record.' : 'Create a course with its room and capacity.'">Create a course with its room and capacity.</p>
+      </div>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close dialog"><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="modal-content">
+      <form id="courseForm" class="orbit-form" th:object="${courseForm}" th:action="${courseForm != null and courseForm.id != null and courseForm.id != 0} ? @{/admin/courses/{id}(id=${courseForm.id})} : @{/admin/courses}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="course-name">Course name<em>*</em></label>
+            <input id="course-name" type="text" th:field="*{name}" placeholder="e.g. Web Development" required>
+            <small class="field-error" data-error-for="name"></small>
+          </div>
+          <div class="field">
+            <label for="course-room">Room<em>*</em></label>
+            <input id="course-room" type="text" th:field="*{room}" placeholder="e.g. B-203" required>
+            <small class="field-error" data-error-for="room"></small>
+          </div>
+          <div class="field">
+            <label for="course-capacity">Capacity<em>*</em></label>
+            <input id="course-capacity" type="number" th:field="*{capacity}" min="1" step="1" placeholder="30" required>
+            <small class="field-error" data-error-for="capacity"></small>
+          </div>
+          <div class="field">
+            <label for="course-status">Status<em>*</em></label>
+            <select id="course-status" th:field="*{status}" required><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
+            <small class="field-error" data-error-for="status"></small>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" th:text="${courseForm != null and courseForm.id != null and courseForm.id != 0} ? 'Save course' : 'Create course'">Create course</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<div th:replace="~{fragments/overlays :: confirm}"></div>
+<div th:replace="~{fragments/overlays :: toast}"></div>
+<th:block th:replace="~{fragments/overlays :: scripts}"></th:block>
+</body>
+</html>

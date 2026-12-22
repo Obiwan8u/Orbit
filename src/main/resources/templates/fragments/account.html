@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div class="modal-backdrop hidden" id="accountModal" role="presentation" th:fragment="accountModal">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="modal-header">
+      <div>
+        <h2 id="accountModalTitle">Account details</h2>
+        <p>Your Orbit sign-in account and assigned role.</p>
+      </div>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close dialog"><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="modal-content">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="accountFullName">Full name</label>
+          <input id="accountFullName" type="text" readonly th:value="${currentUser != null ? currentUser.name : ''}">
+        </div>
+        <div class="field">
+          <label for="accountUsername">Username</label>
+          <input id="accountUsername" type="text" readonly th:value="${currentUser != null ? currentUser.username : ''}">
+        </div>
+        <div class="field">
+          <label for="accountRole">Role</label>
+          <input id="accountRole" type="text" readonly th:value="${currentUser != null ? currentUser.role : ''}">
+        </div>
+        <div class="field full">
+          <label for="accountEmail">Email address</label>
+          <input id="accountEmail" type="text" readonly th:value="${currentUser != null ? currentUser.email : ''}">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+</body>
+</html>

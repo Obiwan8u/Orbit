@@ -70,14 +70,6 @@
               <label th:each="course : ${courses}"><input type="checkbox" name="courseId" th:value="${course.id}" th:checked="${#lists.contains(studentFilter.courseId, course.id)}"><span th:text="${course.name}">Course</span></label>
             </div>
           </details>
-          <details class="multi-filter">
-            <summary>Batch<span class="multi-count" th:if="${studentFilter.batchId != null and !studentFilter.batchId.isEmpty()}" th:text="${studentFilter.batchId.size()}">1</span></summary>
-            <div class="multi-menu">
-              <label th:each="batch : ${batches}"><input type="checkbox" name="batchId" th:value="${batch.id}" th:checked="${#lists.contains(studentFilter.batchId, batch.id)}"><span th:text="${batch.name}">Batch</span></label>
-            </div>
-          </details>
-          <label class="compact-control"><span>Admitted from</span><input type="date" name="admissionFrom" th:value="${studentFilter.admissionFrom != null ? studentFilter.admissionFrom.toString() : ''}"></label>
-          <label class="compact-control"><span>to</span><input type="date" name="admissionTo" th:value="${studentFilter.admissionTo != null ? studentFilter.admissionTo.toString() : ''}"></label>
           <label class="compact-control"><span>Sort</span>
             <select name="sort">
               <option value="id,asc" th:selected="${sortParam == 'id,asc'}">Newest ID</option>
